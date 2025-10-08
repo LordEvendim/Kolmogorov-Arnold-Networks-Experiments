@@ -13,7 +13,7 @@ Where KAN models really shine is interpretability. These models can be visualize
 
 "...KANs are shown to be useful collaborators helping scientists (re)discover mathematical and physical laws."
 
-### Kolmogorov–Arnold representation theorem (1957)
+## Kolmogorov–Arnold representation theorem (1957)
 
 Published by Andrey Kolmogorov and Vladimir Arnold. In very simplified terms we can take any continuous multivariate function f(x1,...,xn) and this funciton can be written using only addition and continuous functions of one variable. Written formally the formula looks like this:
 ![alt text](assets/image-1.png)
@@ -36,6 +36,45 @@ As author of the text pointed out this representation corresponds to the 2 layer
 `MLPs` - universal approximation theorem `KART` - Kolmogorov-Arnold representation theorem
 
 As authors stated the Kolmogorov-Arnold representation theorem gives KANs the mathematically grounded proofs for faster scaling laws than MLPs. This was also proved empirically in the paper.
+
+## Architecture
+
+In a KAN, the edges are the primary location of non-linear processing. Each edge does not hold a simple scalar weight; instead, it contains a learnable, one-dimensional activation function, parameterized as a B-spline. This means every connection in the network learns its own unique, flexible non-linear transformation.
+
+The nodes, in contrast, have a much simpler role. They act as simple summation points, merely adding up the signals they receive from the incoming edges. This design is directly inspired by the Kolmogorov-Arnold Representation Theorem, which posits that any complex multivariate function can be decomposed using only univariate functions and addition.
+
+Visually, a KAN is structured in layers just like an MLP, allowing for the creation of deep, hierarchical models. However, the computation is fundamentally different: instead of applying a fixed activation function to a weighted sum at each neuron, a KAN applies learnable activation functions along its connections, which are then aggregated by a simple sum at the neuron. This architectural choice is the primary reason for both its potential accuracy gains and its enhanced interpretability.
+
+Below we can see vizualization of the KAN network:
+
+![alt text](assets/image-6.png)
+
+While the core idea of learnable splines on edges is simple, making them optimize well from a random starting point can be challenging. A raw spline might struggle to learn even a simple linear function at the beginning of training. To solve this, KANs employ a powerful technique inspired by Residual Networks (ResNets).
+
+Each activation function ϕ(x) is not just a single spline, but a sum of two components: a fixed base function b(x) and a learnable spline function.
+
+The formula for each activation on an edge is:
+![alt text](assets/image-7.png)
+
+Let's break this down:
+
+### b(x): The Base Function
+This is a fixed, well-behaved function that provides a strong, stable "backbone" for the activation. In most cases, the authors choose a high-performing, non-linear function:
+![alt text](assets/image-8.png)
+
+By including SiLU as a default component, the network starts with a function that is already known to be effective, giving it a significant head start.
+
+### spline(x): The Spline Function
+
+This is the flexible, learnable part we've been discussing. It is parameterized as a linear combination of B-spline basis functions:
+![alt text](assets/image-9.png)
+
+
+Its job is not to learn the entire function from scratch, but rather to learn the "residual" or "correction" needed to improve upon the base SiLU function. This makes the learning task much easier and more stable.
+
+### w_b and w_s:
+These are learnable scalar weights that control the balance between the base function and the spline correction. This allows the network to dynamically decide how much of the simple "highway" and how much of the complex "correction" it needs for a particular connection.
+
 
 ### Interpretability
 
