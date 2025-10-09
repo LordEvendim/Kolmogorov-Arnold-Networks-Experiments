@@ -76,7 +76,17 @@ Its job is not to learn the entire function from scratch, but rather to learn th
 These are learnable scalar weights that control the balance between the base function and the spline correction. This allows the network to dynamically decide how much of the simple "highway" and how much of the complex "correction" it needs for a particular connection.
 
 
-### Interpretability
+### Smart Initialization
+
+To ensure a stable start to training, KANs use a clever initialization strategy that makes the network behave very similarly to a classic MLP at the beginning:
+
+- Base Part Initialization (w_b): The weight w_b is initialized according to Xavier/Glorot initialization, the same standard used to initialize linear layers in MLPs. This ensures that from the very beginning, the base part behaves like a well-initialized layer in a traditional network.
+
+- Spline Part Initialization (w_s and spline(x)): The weight w_s is set to 1, but the spline coefficients c_i are initialized as very small numbers, close to zero. As a result, at the start of training, spline(x) ≈ 0
+
+At the very beginning, the activation function on an edge is approximately ϕ(x) ≈ w_b * b(x). The network thus starts with SiLU activations, and only during training do the splines gradually learn the precise corrections where they are needed.
+
+## Interpretability
 
 Interesting property of these models and what eventually makes them interpretable is that models can be represented symbolicly. Instead of a huge file with edge weights we get a much simpler to understand formulas.
 
